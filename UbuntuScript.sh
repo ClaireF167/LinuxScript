@@ -1,7 +1,5 @@
 #!/bin/bash
 clear
-echo "Created by Matthew Bierman, Lightning McQueens, Faith Lutheran Middle & High School, Las Vegas, NV, USA"
-echo "Last Modified on Friday, January 21st, 2016, 7:20am"
 echo "Linux Ubuntu Script"
 startTime=$(date +"%s")
 printTime()
@@ -30,13 +28,6 @@ touch ~/Desktop/Script.log
 echo > ~/Desktop/Script.log
 chmod 777 ~/Desktop/Script.log
 
-if [[ $EUID -ne 0 ]]
-then
-  echo This script must be run as root
-  exit
-fi
-printTime "Script is being run as root."
-
 printTime "The current OS is Linux Ubuntu."
 
 mkdir -p ~/Desktop/backups
@@ -48,19 +39,25 @@ cp /etc/passwd ~/Desktop/backups/
 
 printTime "/etc/group and /etc/passwd files backed up."
 
+clear
+
 echo Type all user account names, with a space in between
 read -a users
 
 usersLength=${#users[@]}	
 
+while IFS =: read -r username
+{
+	for (( i=0;i<$usersLength;i++))
+	do
+		if [ ${users[${i}]} != $username]
+			userdel -r ${users[${i}]}
+			printTime "${users[${i}]} has been deleted."
+
+}
 for (( i=0;i<$usersLength;i++))
 do
-	clear
-	echo ${users[${i}]}
-	echo Delete ${users[${i}]}? yes or no
-	read yn1
-	if [ $yn1 == yes ]
-	then
+	if [ ${users[${i}]} != $username]
 		userdel -r ${users[${i}]}
 		printTime "${users[${i}]} has been deleted."
 	else	
